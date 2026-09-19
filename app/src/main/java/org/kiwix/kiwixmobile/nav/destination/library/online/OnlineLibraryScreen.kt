@@ -383,7 +383,7 @@ private fun OnlineLibraryList(
       .hideKeyboardOnLazyColumnScroll(lazyListState),
     state = lazyListState
   ) {
-    items(state.items) { item ->
+    items(state.items, key = { item -> item.id }) { item ->
       when (item) {
         is DividerItem -> {
           if (item.id != Long.MIN_VALUE) {
