@@ -24,7 +24,6 @@ import kotlinx.coroutines.withContext
 import org.kiwix.kiwixmobile.core.di.IoDispatcher
 import org.kiwix.kiwixmobile.core.main.reader.helper.ZimFileManager.OpenZimResult.InvalidFile
 import org.kiwix.kiwixmobile.core.main.reader.helper.ZimFileManager.OpenZimResult.Success
-import org.kiwix.kiwixmobile.core.reader.ZimFileReader
 import org.kiwix.kiwixmobile.core.reader.ZimReaderContainer
 import org.kiwix.kiwixmobile.core.reader.ZimReaderSource
 import org.kiwix.kiwixmobile.core.utils.datastore.KiwixDataStore
@@ -41,7 +40,7 @@ class ZimFileManager @Inject constructor(
   ): OpenZimResult {
     if (!source.canOpenInLibkiwix(ioDispatcher)) return InvalidFile
     zimReaderContainer.setZimReaderSource(source, showSearchSuggestionsSpellChecked)
-    return zimReaderContainer.zimFileReader?.let {
+    return zimReaderContainer.id?.let {
       Success(it)
     } ?: run {
       InvalidFile
@@ -51,7 +50,7 @@ class ZimFileManager @Inject constructor(
   suspend fun restoreLastOpenedZimFileIfNeeded(
     showSearchSuggestionsSpellChecked: Boolean
   ): OpenZimResult? {
-    if (zimReaderContainer.zimFileReader != null) return null
+    if (zimReaderContainer.hasReader) return null
     val source = withContext(ioDispatcher) {
       ZimReaderSource.fromDatabaseValue(kiwixDataStore.currentZimFile.first())
     }
@@ -62,14 +61,11 @@ class ZimFileManager @Inject constructor(
     zimReaderContainer.setZimReaderSource(null)
   }
 
-  val zimFileReader: ZimFileReader?
-    get() = zimReaderContainer.zimFileReader
-
   val zimReaderSource: ZimReaderSource?
     get() = zimReaderContainer.zimReaderSource
 
   sealed interface OpenZimResult {
-    data class Success(val zimFileReader: ZimFileReader) : OpenZimResult
+    data class Success(val id: String) : OpenZimResult
     data object InvalidFile : OpenZimResult
   }
 }

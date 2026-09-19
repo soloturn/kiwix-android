@@ -31,7 +31,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
-import org.kiwix.kiwixmobile.core.reader.ZimFileReader
 import org.kiwix.kiwixmobile.core.reader.ZimReaderContainer
 import org.kiwix.kiwixmobile.core.reader.ZimReaderSource
 import org.kiwix.kiwixmobile.core.utils.datastore.KiwixDataStore
@@ -47,7 +46,6 @@ class ZimFileManagerTest {
 
   private val zimReaderContainer = mockk<ZimReaderContainer>(relaxed = true)
   private val kiwixDataStore = mockk<KiwixDataStore>()
-  private val zimReader = mockk<ZimFileReader>(relaxed = true)
 
   @BeforeEach
   fun setup() {
@@ -67,12 +65,6 @@ class ZimFileManagerTest {
   }
 
   @Test
-  fun `zimFileReader delegates to container`() {
-    every { zimReaderContainer.zimFileReader } returns zimReader
-
-    assertThat(manager.zimFileReader).isEqualTo(zimReader)
-  }
-
   @Test
   fun `zimReaderSource delegates to container`() {
     val source = mockk<ZimReaderSource>()
@@ -98,17 +90,17 @@ class ZimFileManagerTest {
   }
 
   @Test
-  fun `success returns reader`() = runTest {
+  fun `success returns id`() = runTest {
     val source = mockk<ZimReaderSource>()
 
     coEvery { source.canOpenInLibkiwix(testDispatcher) } returns true
     every { zimReaderContainer.zimReaderSource } returns null
-    every { zimReaderContainer.zimFileReader } returns zimReader
+    every { zimReaderContainer.id } returns "zim-id"
 
     val result = manager.openZimFileInReader(source, true)
 
     assertThat(result)
-      .isEqualTo(ZimFileManager.OpenZimResult.Success(zimReader))
+      .isEqualTo(ZimFileManager.OpenZimResult.Success("zim-id"))
 
     coVerify {
       zimReaderContainer.setZimReaderSource(source, true)
@@ -116,12 +108,12 @@ class ZimFileManagerTest {
   }
 
   @Test
-  fun `returns InvalidFile when reader is null`() = runTest {
+  fun `returns InvalidFile when id is null`() = runTest {
     val source = mockk<ZimReaderSource>()
 
     coEvery { source.canOpenInLibkiwix(testDispatcher) } returns true
     every { zimReaderContainer.zimReaderSource } returns null
-    every { zimReaderContainer.zimFileReader } returns null
+    every { zimReaderContainer.id } returns null
 
     val result = manager.openZimFileInReader(source, false)
 
@@ -133,7 +125,7 @@ class ZimFileManagerTest {
   inner class RestoreLastOpenedZimFileIfNeeded {
     @Test
     fun `does nothing when a reader is already open`() = runTest {
-      every { zimReaderContainer.zimFileReader } returns zimReader
+      every { zimReaderContainer.hasReader } returns true
 
       val result = manager.restoreLastOpenedZimFileIfNeeded(false)
 
@@ -144,7 +136,7 @@ class ZimFileManagerTest {
 
     @Test
     fun `does nothing when there is no stored zim file`() = runTest {
-      every { zimReaderContainer.zimFileReader } returns null
+      every { zimReaderContainer.hasReader } returns false
       every { kiwixDataStore.currentZimFile } returns flowOf(null)
 
       val result = manager.restoreLastOpenedZimFileIfNeeded(false)
@@ -158,12 +150,13 @@ class ZimFileManagerTest {
       val zimFile = File.createTempFile("zim_file_manager_test", ".zim").apply {
         deleteOnExit()
       }
-      every { zimReaderContainer.zimFileReader } returnsMany listOf(null, zimReader)
+      every { zimReaderContainer.hasReader } returns false
+      every { zimReaderContainer.id } returns "zim-id"
       every { kiwixDataStore.currentZimFile } returns flowOf(zimFile.absolutePath)
 
       val result = manager.restoreLastOpenedZimFileIfNeeded(true)
 
-      assertThat(result).isEqualTo(ZimFileManager.OpenZimResult.Success(zimReader))
+      assertThat(result).isEqualTo(ZimFileManager.OpenZimResult.Success("zim-id"))
       coVerify {
         zimReaderContainer.setZimReaderSource(
           match { it?.file?.path == zimFile.absolutePath },
