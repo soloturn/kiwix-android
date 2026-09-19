@@ -67,13 +67,6 @@ class ZimFileManagerTest {
   }
 
   @Test
-  fun `zimFileReader delegates to container`() {
-    every { zimReaderContainer.zimFileReader } returns zimReader
-
-    assertThat(manager.zimFileReader).isEqualTo(zimReader)
-  }
-
-  @Test
   fun `zimReaderSource delegates to container`() {
     val source = mockk<ZimReaderSource>()
 
@@ -103,12 +96,12 @@ class ZimFileManagerTest {
 
     coEvery { source.canOpenInLibkiwix(testDispatcher) } returns true
     every { zimReaderContainer.zimReaderSource } returns null
-    every { zimReaderContainer.zimFileReader } returns zimReader
+    every { zimReaderContainer.id } returns "zim-id"
 
     val result = manager.openZimFileInReader(source, true)
 
     assertThat(result)
-      .isEqualTo(ZimFileManager.OpenZimResult.Success(zimReader))
+      .isEqualTo(ZimFileManager.OpenZimResult.Success("zim-id"))
 
     coVerify {
       zimReaderContainer.setZimReaderSource(source, true)
@@ -121,7 +114,7 @@ class ZimFileManagerTest {
 
     coEvery { source.canOpenInLibkiwix(testDispatcher) } returns true
     every { zimReaderContainer.zimReaderSource } returns null
-    every { zimReaderContainer.zimFileReader } returns null
+    every { zimReaderContainer.id } returns null
 
     val result = manager.openZimFileInReader(source, false)
 
