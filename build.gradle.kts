@@ -25,6 +25,10 @@ plugins {
 
 allprojects {
   repositories {
+    // Local java-libkiwix build carrying openzim/libzim#1119; drop once it ships.
+    mavenLocal {
+      content { includeModule("org.kiwix", "libkiwix") }
+    }
     google()
     maven { setUrl("https://maven-central.storage-download.googleapis.com/maven2/") }
     mavenCentral()

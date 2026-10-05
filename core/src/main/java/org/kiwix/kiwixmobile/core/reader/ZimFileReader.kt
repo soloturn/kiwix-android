@@ -282,12 +282,12 @@ class ZimFileReader(
           // Retrieve direct access information for the item
           val infoPair = getDirectAccessInfoOfItem(item, uri)
           val file = infoPair?.filename?.let(::File)
-          // If no file found or file does not exist, return input stream from item data
-          if (infoPair == null || file == null || !file.exists()) {
+          // Neither a usable fd nor a real file on disk - fall back to reading via libzim.
+          if (!infoPair.isUsable(file)) {
             return@loadContent ByteArrayInputStream(item.data?.data)
           }
           // Return the input stream from the direct access information
-          return@loadContent getInputStreamFromDirectAccessInfo(item, file, infoPair)
+          return@loadContent getInputStreamFromDirectAccessInfo(item, file, infoPair!!)
             ?: ByteArrayInputStream(item.data?.data)
         }
       }
@@ -350,10 +350,10 @@ class ZimFileReader(
         }
       val infoPair = getDirectAccessInfoOfItem(item, uri)
       val file = infoPair?.filename?.let(::File)
-      if (infoPair == null || file == null || !file.exists()) {
+      if (!infoPair.isUsable(file)) {
         return@withContext loadAssetFromCache(uri)
       }
-      return@withContext getInputStreamFromDirectAccessInfo(item, file, infoPair)
+      return@withContext getInputStreamFromDirectAccessInfo(item, file, infoPair!!)
         ?: loadAssetFromCache(uri)
     }
 
@@ -372,14 +372,15 @@ class ZimFileReader(
   @VisibleForTesting
   internal fun getInputStreamFromDirectAccessInfo(
     item: Item?,
-    file: File,
+    file: File?,
     infoPair: DirectAccessInfo
   ): InputStream? {
     var parcelFileDescriptor: ParcelFileDescriptor? = null
     return runCatching {
       item?.itemSize()?.let {
         parcelFileDescriptor =
-          parcelFileDescriptor(file) ?: return@getInputStreamFromDirectAccessInfo null
+          parcelFileDescriptor(file, infoPair)
+            ?: return@getInputStreamFromDirectAccessInfo null
         assetFileInputStream(parcelFileDescriptor, infoPair.offset, it)
       }
     }.onFailure {
@@ -391,6 +392,10 @@ class ZimFileReader(
       runCatching { parcelFileDescriptor?.close() }
     }.getOrNull()
   }
+
+  /** True if [infoPair] can actually be used: a usable fd, or a path that is really there. */
+  private fun DirectAccessInfo?.isUsable(file: File?): Boolean =
+    this != null && (fd != -1 || (file != null && file.exists()))
 
   @Throws(IOException::class)
   private fun loadAssetFromCache(uri: String): FileInputStream = File(
@@ -525,6 +530,24 @@ internal fun assetFileInputStream(
   length: Long
 ): InputStream =
   AssetFileDescriptor(parcelFileDescriptor, offset, length).createInputStream()
+
+// Encode question mark with %3F after getting url from checkUrl() method
+// for issue https://github.com/kiwix/kiwix-android/issues/2671
+val String.replaceWithEncodedString: String
+  get() = replace("?", "%3F")
+
+/**
+ * Prefers the already-open descriptor libzim handed us ([DirectAccessInfo.fd]) over
+ * reopening [DirectAccessInfo.filename] by path: that path can be a synthetic `/dev/fd/N`
+ * (or, for a SAF-backed archive, a real path the app has no standing grant to reopen) that
+ * fails with EACCES even though the original descriptor is perfectly valid.
+ */
+private fun parcelFileDescriptor(file: File?, info: DirectAccessInfo): ParcelFileDescriptor? =
+  if (info.fd != -1) {
+    ParcelFileDescriptor.adoptFd(info.fd)
+  } else {
+    file?.let(::parcelFileDescriptor)
+  }
 
 // Default illustration size for ZIM file favicons
 const val ILLUSTRATION_SIZE = 48
