@@ -26,7 +26,6 @@ android {
   defaultConfig {
     minSdk = Config.MIN_SDK
 
-    testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     consumerProguardFiles("consumer-rules.pro")
   }
 
