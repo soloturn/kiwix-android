@@ -106,6 +106,7 @@ class AllProjectConfigurer {
         targetCompatibility = Config.javaVersion
         isCoreLibraryDesugaringEnabled = true
       }
+      target.dependencies.add("coreLibraryDesugaring", Libs.DESUGAR_JDK_LIBS)
       target.extensions.configure<KotlinAndroidExtension> {
         compilerOptions {
           jvmDefault.set(JvmDefaultMode.ENABLE)
