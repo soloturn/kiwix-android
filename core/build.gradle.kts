@@ -53,4 +53,7 @@ dependencies {
   implementation(Libs.CORE_SPLASH_SCREEN)
   api(Libs.MEDIA3_SESSION)
   api(Libs.MEDIA3_COMMON)
+
+  implementation(Libs.READIUM_SHARED)
+  implementation(Libs.READIUM_STREAMER)
 }
