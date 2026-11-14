@@ -472,4 +472,9 @@
   <string name="photo_captured">Photo captured</string>
   <string name="image_selected">Image selected</string>
   <string name="image_selection_expired">Couldn\'t attach the photo, please try again</string>
+  <string name="move_books_title">Keep your books after uninstall?</string>
+  <string name="move_books_message">Books in app storage (count: %1$d, size: %2$s) are deleted when Kiwix is uninstalled. Move them to Documents/Kiwix?</string>
+  <string name="moving_books_progress">Moving books</string>
+  <string name="move_books_done">Books moved: %1$d</string>
+  <string name="move_books_failed">Books not moved: %1$d</string>
 </resources>
