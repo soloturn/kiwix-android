@@ -74,6 +74,14 @@ abstract class NotesRoomDao : PageDao {
   abstract fun deleteNote(noteTitle: String)
 
   @Query(
+    "UPDATE NotesRoomEntity SET noteFilePath = :newPrefix || " +
+      "substr(noteFilePath, length(:oldPrefix) + 1) " +
+      "WHERE substr(noteFilePath, 1, length(:oldPrefix)) = :oldPrefix"
+  )
+  abstract fun replaceNoteFilePathPrefix(oldPrefix: String, newPrefix: String): Int
+
+  /** Points notes at a book's new location after it was moved. */
+  @Query(
     "UPDATE NotesRoomEntity SET zimReaderSource = :newLocation " +
       "WHERE zimReaderSource = :oldLocation"
   )
