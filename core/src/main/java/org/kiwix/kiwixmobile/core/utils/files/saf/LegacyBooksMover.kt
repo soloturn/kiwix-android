@@ -99,8 +99,9 @@ class LegacyBooksMover @Inject constructor(
     val sourceParts = parts(source)
     val locations = sourceParts.map { copyToLibrary(it) }
     val newLocation = locations.first()
-    libkiwixBookOnDisk.delete(book.book.id)
-    libkiwixBookOnDisk.insertLocation(newLocation)
+    if (!libkiwixBookOnDisk.replaceLocation(book.book.id, newLocation)) {
+      throw IOException("Could not add moved book at $newLocation to the library")
+    }
     val oldLocation = source.canonicalPath
     historyRoomDao.relocateBook(oldLocation, newLocation)
     notesRoomDao.relocateBook(oldLocation, newLocation)
@@ -113,6 +114,15 @@ class LegacyBooksMover @Inject constructor(
 
   /** Copies one file into the library folder and returns where it can be read from. */
   private suspend fun copyToLibrary(part: File): String {
+    val existing = libraryFolder.activeTreeUri()?.let { treeUri ->
+      libraryFolder.documentTree.findChild(
+        treeUri,
+        libraryFolder.documentTree.rootDocumentId(treeUri),
+        part.name
+      )
+    }?.takeIf { it.size == part.length() }
+    if (existing != null) return "${existing.uri}"
+
     val target = downloadTargets.create(part.name)
     val output = if (ContentUriStorageResolver.isContentUri(target)) {
       context.contentResolver.openOutputStream(target.toUri(), "wt")

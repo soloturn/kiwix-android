@@ -52,6 +52,12 @@ class LibraryRecoveryPrompts @Inject constructor(
   private val progressBarController: CopyMoveProgressBarController
 ) {
   private var promptedThisSession = false
+  private var pendingMove: PendingMove? = null
+
+  private data class PendingMove(
+    val offer: LegacyBooksMover.Offer,
+    val alertDialogShower: AlertDialogShower
+  )
 
   /** Shows at most one prompt; [pickFolder] opens the SAF tree picker at the given place. */
   suspend fun show(
@@ -75,7 +81,16 @@ class LibraryRecoveryPrompts @Inject constructor(
           Bytes(offer.totalBytes).humanReadable,
           offer.destination
         ),
-        { scope.launch { move(offer, alertDialogShower) } },
+        {
+          scope.launch {
+            if (libraryFolder.needsTreeGrantForPlayStore()) {
+              pendingMove = PendingMove(offer, alertDialogShower)
+              pickFolder(libraryFolder.pickerInitialUri())
+            } else {
+              move(offer, alertDialogShower)
+            }
+          }
+        },
         { scope.launch { legacyBooksMover.decline() } }
       )
 
@@ -95,7 +110,12 @@ class LibraryRecoveryPrompts @Inject constructor(
       ?.let { return libraryFolder.describe(it) }
     val libraryIsEmpty = libkiwixBookOnDisk.getBooks().isEmpty()
     val publicFolderExists = libraryFolder.publicLibraryDirectory().exists()
-    return if (libraryIsEmpty && publicFolderExists && libraryFolder.activeTreeUri() == null) {
+    val needsPlayStoreGrant = libraryFolder.needsTreeGrantForPlayStore()
+    return if (
+      libraryIsEmpty &&
+      libraryFolder.activeTreeUri() == null &&
+      (publicFolderExists || needsPlayStoreGrant)
+    ) {
       "Documents/${LibraryFolder.KIWIX_DIRECTORY}"
     } else {
       null
@@ -120,10 +140,23 @@ class LibraryRecoveryPrompts @Inject constructor(
   /** Called with the tree the user picked from the restore prompt. */
   suspend fun onFolderPicked(treeUri: Uri) {
     if (!libraryFolder.onTreePicked(treeUri)) {
+      pendingMove = null
       context.toast(R.string.library_folder_access_denied)
       return
     }
     val added = storageObserver.syncLibraryTree()
-    context.toast(context.getString(R.string.library_folder_books_added, added))
+    val pending = pendingMove.also { pendingMove = null }
+    if (pending == null) {
+      context.toast(context.getString(R.string.library_folder_books_added, added))
+    } else {
+      move(pending.offer, pending.alertDialogShower)
+    }
+  }
+
+  fun onFolderPickerCancelled() {
+    if (pendingMove != null) {
+      pendingMove = null
+      promptedThisSession = false
+    }
   }
 }

@@ -77,6 +77,10 @@ class LibraryFolder @Inject constructor(
   /** A folder was picked before, but the grant is gone, typically after a reinstall. */
   suspend fun needsAccessRestore(): Boolean = savedTreeUri() != null && activeTreeUri() == null
 
+  /** Play Store builds need a user grant before moving legacy books into Documents/Kiwix. */
+  suspend fun needsTreeGrantForPlayStore(): Boolean =
+    kiwixDataStore.isPlayStoreBuild.first() && activeTreeUri() == null
+
   fun hasTreeAccess(treeUri: Uri): Boolean =
     context.contentResolver.persistedUriPermissions.any {
       it.uri == treeUri && it.isReadPermission && it.isWritePermission

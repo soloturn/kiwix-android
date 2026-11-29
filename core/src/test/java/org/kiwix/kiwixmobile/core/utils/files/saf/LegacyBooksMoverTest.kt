@@ -151,6 +151,7 @@ class LegacyBooksMoverTest {
     val oldPath = book.zimReaderSource.file!!.canonicalPath
     val newPath = File(documentsKiwix, "wiki.zim").path
     val progress = mutableListOf<Pair<Int, Int>>()
+    coEvery { libkiwixBookOnDisk.replaceLocation("wiki.zim", newPath) } returns true
 
     val result = mover.move(LegacyBooksMover.Offer(listOf(book), 11, "Documents/Kiwix")) { done, all ->
       progress += done to all
@@ -162,10 +163,7 @@ class LegacyBooksMoverTest {
     assertEquals(listOf(1 to 1), progress)
     // Without a picked folder, future downloads follow the books to Documents.
     coVerify { kiwixDataStore.setSelectedStorage(any()) }
-    coVerify(ordering = io.mockk.Ordering.ORDERED) {
-      libkiwixBookOnDisk.delete("wiki.zim")
-      libkiwixBookOnDisk.insertLocation(newPath)
-    }
+    coVerify { libkiwixBookOnDisk.replaceLocation("wiki.zim", newPath) }
     verify { historyRoomDao.relocateBook(oldPath, newPath) }
     verify { notesRoomDao.relocateBook(oldPath, newPath) }
   }
@@ -174,13 +172,15 @@ class LegacyBooksMoverTest {
   fun splitBooksMoveAllParts() = runTest(mainDispatcherRule.dispatcher) {
     val first = appSpecificBook("split.zimaa", "a")
     val second = File(first.zimReaderSource.file!!.parentFile, "split.zimab").apply { writeText("b") }
+    val newPath = File(documentsKiwix, "split.zimaa").path
+    coEvery { libkiwixBookOnDisk.replaceLocation("split.zimaa", newPath) } returns true
 
     mover.move(LegacyBooksMover.Offer(listOf(first), 2, "Documents/Kiwix"))
 
     assertEquals("a", File(documentsKiwix, "split.zimaa").readText())
     assertEquals("b", File(documentsKiwix, "split.zimab").readText())
     assertFalse(second.exists())
-    coVerify { libkiwixBookOnDisk.insertLocation(File(documentsKiwix, "split.zimaa").path) }
+    coVerify { libkiwixBookOnDisk.replaceLocation("split.zimaa", newPath) }
   }
 
   @Test

@@ -225,9 +225,12 @@ class KiwixMainActivity : CoreMainActivity() {
 
   @Composable
   private fun LibraryRecoveryPromptEffect() {
-    val pickFolder = rememberLibraryFolderPicker { treeUri ->
-      lifecycleScope.launch { libraryRecoveryPrompts.onFolderPicked(treeUri) }
-    }
+    val pickFolder = rememberLibraryFolderPicker(
+      onPicked = { treeUri ->
+        lifecycleScope.launch { libraryRecoveryPrompts.onFolderPicked(treeUri) }
+      },
+      onCancelled = libraryRecoveryPrompts::onFolderPickerCancelled
+    )
     LaunchedEffect(Unit) {
       // After the migrations above, so the library already reflects moved user data.
       delay(LIBRARY_PROMPT_DELAY.milliseconds)

@@ -34,12 +34,20 @@ import org.kiwix.kiwixmobile.core.extensions.toast
  * initial location (EXTRA_INITIAL_URI) and reports the picked tree to [onPicked].
  */
 @Composable
-fun rememberLibraryFolderPicker(onPicked: (Uri) -> Unit): (Uri?) -> Unit {
+fun rememberLibraryFolderPicker(
+  onPicked: (Uri) -> Unit,
+  onCancelled: () -> Unit = {}
+): (Uri?) -> Unit {
   val context = LocalContext.current
   val currentOnPicked = rememberUpdatedState(onPicked)
+  val currentOnCancelled = rememberUpdatedState(onCancelled)
   val launcher =
     rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-      uri?.let(currentOnPicked.value)
+      if (uri == null) {
+        currentOnCancelled.value()
+      } else {
+        currentOnPicked.value(uri)
+      }
     }
   return remember(launcher) {
     { initialUri ->

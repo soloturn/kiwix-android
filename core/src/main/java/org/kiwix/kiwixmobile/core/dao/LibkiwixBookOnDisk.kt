@@ -354,6 +354,42 @@ class LibkiwixBookOnDisk @Inject constructor(
     }
   }
 
+  /** Replaces a book's old location after validating the new copy. */
+  suspend fun replaceLocation(bookId: String, path: String): Boolean = withContext(ioDispatcher) {
+    ensureInitialized()
+    val isContentUri = path.startsWith("content://")
+    val replacement = if (isContentUri) {
+      readUriBook(path.toUri())
+    } else {
+      runCatching {
+        val archive = Archive(path)
+        try {
+          LibkiwixBook(nativeBook = Book().apply { update(archive) })
+        } finally {
+          archive.dispose()
+        }
+      }.onFailure { Log.e(TAG, "Could not read moved book at $path: $it") }
+        .getOrNull()
+    } ?: return@withContext false
+
+    val nativeBook = replacement.nativeBook
+    if (replacement.id != bookId || (!isContentUri && nativeBook == null)) {
+      return@withContext false
+    }
+
+    library.removeBookById(bookId)
+    uriBookIndex.remove(listOf(bookId))
+    if (isContentUri) {
+      uriBookIndex.put(replacement)
+    } else {
+      val fileBook = nativeBook ?: return@withContext false
+      library.addBook(fileBook)
+    }
+    writeBookMarksAndSaveLibraryToFile()
+    updateLocalBooksFlow()
+    if (isContentUri) uriBookIndex.contains(bookId) else bookId in library.booksIds
+  }
+
   /** Deletes the document(s) behind a URI book, including split parts, then forgets it. */
   suspend fun deleteUriBook(bookId: String, uri: Uri): Boolean = withContext(ioDispatcher) {
     val resolver = kiwixDataStore.context.contentResolver
