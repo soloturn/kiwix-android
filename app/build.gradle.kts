@@ -27,7 +27,12 @@ plugins.apply(KiwixConfigurationPlugin::class)
 
 apply(from = rootProject.file("jacoco.gradle"))
 
-fun generateVersionName() = "${Config.versionMajor}.${Config.versionMinor}.${Config.versionPatch}"
+fun gitShortHash(): String = providers.exec {
+  commandLine("git", "rev-parse", "--short=7", "HEAD")
+}.standardOutput.asText.get().trim()
+
+fun generateVersionName() =
+  "${Config.versionMajor}.${Config.versionMinor}.${Config.versionPatch}-${gitShortHash()}"
 
 val apkPrefix get() = System.getenv("TAG") ?: "kiwix"
 val disableSingingRequested = providers.gradleProperty("disableSigning").isPresent
