@@ -122,7 +122,6 @@ object Versions {
   const val ANDROIDX_MEDIA3: String = "1.11.0"
   // 3.1.x keeps the metadata parser compatible with the existing Kotlin toolchain.
   const val READIUM: String = "3.1.2"
-  const val DESUGAR_JDK_LIBS: String = "2.1.5"
 }
 
 /**

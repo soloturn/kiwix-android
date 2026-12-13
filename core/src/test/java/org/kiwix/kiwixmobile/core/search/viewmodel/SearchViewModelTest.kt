@@ -302,7 +302,7 @@ internal class SearchViewModelTest {
   inner class RestoreZimFile {
     @Test
     fun reopenLastZimFileIfNeeded_whenCalled_delegatesRestorationToZimFileManager() = runTest {
-      coEvery { searchResultGenerator.generateSearchResults(any(), null) } returns null
+      coEvery { searchResultGenerator.generateSearchResults(any(), any(), any()) } returns null
 
       val freshViewModel = newSearchViewModel()
       freshViewModel.reopenLastZimFileIfNeeded()
@@ -316,7 +316,7 @@ internal class SearchViewModelTest {
 
     @Test
     fun reopenLastZimFileIfNeeded_whenCalled_passesThroughTheAppSpellCheckSetting() = runTest {
-      coEvery { searchResultGenerator.generateSearchResults(any(), null) } returns null
+      coEvery { searchResultGenerator.generateSearchResults(any(), any(), any()) } returns null
 
       val freshViewModel = newSearchViewModel(showSearchSuggestionsSpellChecked = true)
       freshViewModel.reopenLastZimFileIfNeeded()
@@ -330,10 +330,10 @@ internal class SearchViewModelTest {
 
     @Test
     fun reducer_whenZimFileNotYetRestored_withholdsSearchResultsUntilRestored() = runTest {
-      val suggestionSearch: SuggestionSearch = mockk()
+      val suggestionSearch: SuggestionSearchWrapper = mockk()
       coEvery {
-        searchResultGenerator.generateSearchResults("term", zimFileReader)
-      } returns suggestionSearch
+        searchResultGenerator.generateSearchResults("term", SearchMode.TITLE, zimReaderContainer)
+      } returns ZimSearchResultSet.Title(suggestionSearch)
       val freshViewModel = newSearchViewModel()
 
       freshViewModel.onSearchValueChanged("term")
@@ -360,12 +360,16 @@ internal class SearchViewModelTest {
         recentSearchRoomDao,
         zimReaderContainer,
         searchResultGenerator,
+        zimFileManager,
+        showSearchSuggestionsSpellChecked,
         globalSearchResultGenerator,
         kiwixDataStore,
         Mutex(),
         StandardTestDispatcher(ioScheduler)
       )
       val existingItem = RecentSearchListItem("Android", ZimFileReader.CONTENT_PREFIX)
+      pagingViewModel.reopenLastZimFileIfNeeded()
+      pagingViewModel.actions.tryEmit(ScreenWasStartedFrom(FromWebView))
       recentsFromDb.tryEmit(listOf(existingItem))
       advanceUntilIdle()
       ioScheduler.runCurrent()

@@ -221,7 +221,7 @@ class EpubLibraryManagerTest {
     0L
   )
 
-  private class FakeEpubLibraryDao : EpubLibraryDao() {
+  private class FakeEpubLibraryDao : EpubLibraryDao {
     val rows = mutableListOf<EpubBookRoomEntity>()
     override fun epubs(): Flow<List<EpubBookRoomEntity>> = MutableStateFlow(rows.toList())
     override fun getById(id: String) = rows.firstOrNull { it.id == id }

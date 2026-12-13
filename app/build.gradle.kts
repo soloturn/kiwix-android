@@ -9,7 +9,6 @@ import org.gradle.kotlin.dsl.newInstance
 import org.w3c.dom.Element
 import plugin.KiwixConfigurationPlugin
 import java.io.StringWriter
-import javax.inject.Inject
 import java.text.SimpleDateFormat
 import java.time.Duration
 import java.time.Instant
@@ -18,6 +17,7 @@ import java.time.ZoneOffset
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+import javax.inject.Inject
 import javax.xml.parsers.DocumentBuilderFactory
 import javax.xml.transform.OutputKeys
 import javax.xml.transform.TransformerFactory

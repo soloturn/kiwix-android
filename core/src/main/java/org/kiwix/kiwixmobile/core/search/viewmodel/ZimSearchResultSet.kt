@@ -24,15 +24,15 @@ import org.kiwix.libzim.SearchIterator
 import org.kiwix.libzim.SuggestionSearch
 
 /** A search result handle, for either the article titles or the full page content. */
-sealed class ZimSearchResultSet {
+sealed interface ZimSearchResultSet {
   /** Call when superseded; each keystroke builds a new native handle. */
-  abstract fun dispose()
+  fun dispose()
 
-  data class Title(val suggestionSearch: SuggestionSearch) : ZimSearchResultSet() {
+  data class Title(val suggestionSearch: SuggestionSearch) : ZimSearchResultSet {
     override fun dispose() = suggestionSearch.dispose()
   }
 
-  data class PageContent(val search: Search) : ZimSearchResultSet() {
+  data class PageContent(val search: Search) : ZimSearchResultSet {
     override fun dispose() = search.dispose()
   }
 }

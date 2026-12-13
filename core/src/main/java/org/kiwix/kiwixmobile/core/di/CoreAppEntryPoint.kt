@@ -21,6 +21,7 @@ package org.kiwix.kiwixmobile.core.di
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EarlyEntryPoint
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineDispatcher
 import org.kiwix.kiwixmobile.core.JNIInitialiser
 import org.kiwix.kiwixmobile.core.ThemeConfig
 import org.kiwix.kiwixmobile.core.utils.files.FileLogger
@@ -46,4 +47,7 @@ internal interface CoreAppEntryPoint {
   fun themeConfig(): ThemeConfig
   fun jniInitialiser(): JNIInitialiser
   fun fileLogger(): FileLogger
+
+  @IoDispatcher
+  fun ioDispatcher(): CoroutineDispatcher
 }

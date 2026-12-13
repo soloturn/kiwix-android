@@ -321,11 +321,11 @@ class ZimFileReader(
           val infoPair = getDirectAccessInfoOfItem(item, uri)
           val file = infoPair?.filename?.let(::File)
           // Neither a usable fd nor a real file on disk - fall back to reading via libzim.
-          if (!infoPair.isUsable(file)) {
+          if (infoPair == null || !infoPair.isUsable(file)) {
             return@loadContent ByteArrayInputStream(item.data?.data)
           }
           // Return the input stream from the direct access information
-          return@loadContent getInputStreamFromDirectAccessInfo(item, file, infoPair!!)
+          return@loadContent getInputStreamFromDirectAccessInfo(item, file, infoPair)
             ?: ByteArrayInputStream(item.data?.data)
         }
       }
@@ -388,10 +388,10 @@ class ZimFileReader(
         }
       val infoPair = getDirectAccessInfoOfItem(item, uri)
       val file = infoPair?.filename?.let(::File)
-      if (!infoPair.isUsable(file)) {
+      if (infoPair == null || !infoPair.isUsable(file)) {
         return@withContext loadAssetFromCache(uri)
       }
-      return@withContext getInputStreamFromDirectAccessInfo(item, file, infoPair!!)
+      return@withContext getInputStreamFromDirectAccessInfo(item, file, infoPair)
         ?: loadAssetFromCache(uri)
     }
 
@@ -432,8 +432,8 @@ class ZimFileReader(
   }
 
   /** True if [infoPair] can actually be used: a usable fd, or a path that is really there. */
-  private fun DirectAccessInfo?.isUsable(file: File?): Boolean =
-    this != null && (fd != -1 || (file != null && file.exists()))
+  private fun DirectAccessInfo.isUsable(file: File?): Boolean =
+    fd != -1 || (file != null && file.exists())
 
   @Throws(IOException::class)
   private fun loadAssetFromCache(uri: String): FileInputStream = File(

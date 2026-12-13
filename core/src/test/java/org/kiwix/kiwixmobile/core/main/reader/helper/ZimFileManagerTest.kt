@@ -65,7 +65,6 @@ class ZimFileManagerTest {
   }
 
   @Test
-  @Test
   fun `zimReaderSource delegates to container`() {
     val source = mockk<ZimReaderSource>()
 

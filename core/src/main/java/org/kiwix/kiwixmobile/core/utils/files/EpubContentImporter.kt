@@ -21,7 +21,7 @@ package org.kiwix.kiwixmobile.core.utils.files
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
@@ -158,9 +158,13 @@ object EpubContentImporter {
   private const val MAX_BASE_LENGTH = 100
 }
 
-/** Imports [uri] into `filesDir/epub` on the IO dispatcher; the result says why a failure happened. */
-suspend fun importEpubContentUriResult(context: Context, uri: Uri): EpubImportResult =
-  withContext(Dispatchers.IO) {
+/** Imports [uri] into `filesDir/epub` on [ioDispatcher]; the result says why a failure happened. */
+suspend fun importEpubContentUriResult(
+  context: Context,
+  uri: Uri,
+  ioDispatcher: CoroutineDispatcher
+): EpubImportResult =
+  withContext(ioDispatcher) {
     var name: String? = null
     var size = UNKNOWN_SIZE
     runCatching {
