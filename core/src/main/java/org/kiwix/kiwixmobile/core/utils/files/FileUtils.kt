@@ -965,7 +965,7 @@ object FileUtils {
           isFileDescriptorCanOpenWithLibkiwix(it.parcelFileDescriptor.fileDescriptor)
         } == true
       ) {
-        assetFileDescriptor?.let(::listOf)
+        listOf(assetFileDescriptor)
       } else {
         null
       }

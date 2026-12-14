@@ -52,7 +52,7 @@ class ZimFileManager @Inject constructor(
   suspend fun restoreLastOpenedZimFileIfNeeded(
     showSearchSuggestionsSpellChecked: Boolean
   ): OpenZimResult? {
-    if (zimReaderContainer.zimFileReader != null) return null
+    if (zimReaderContainer.hasReader) return null
     val source = withContext(ioDispatcher) {
       ZimReaderSource.fromDatabaseValue(kiwixDataStore.currentZimFile.first())
     }

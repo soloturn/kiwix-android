@@ -18,6 +18,7 @@
 
 package org.kiwix.kiwixmobile.core.reader
 
+import android.os.Build
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -32,7 +33,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(application = TestApplication::class)
+@Config(sdk = [Build.VERSION_CODES.R], application = TestApplication::class)
 class ZimReaderContainerMissingEntryTest {
   private val zimFileReaderFactory: ZimFileReader.Factory = mockk()
   private val container = ZimReaderContainer(zimFileReaderFactory, Dispatchers.Unconfined)

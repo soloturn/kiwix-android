@@ -50,10 +50,10 @@ class LibraryFolder @Inject constructor(
   @param:ApplicationContext private val context: Context,
   private val kiwixDataStore: KiwixDataStore
 ) {
-  sealed class Kind {
-    data class Tree(val treeUri: Uri) : Kind()
-    data class PublicDocuments(val directory: File) : Kind()
-    data class AppSpecific(val directory: File) : Kind()
+  sealed interface Kind {
+    data class Tree(val treeUri: Uri) : Kind
+    data class PublicDocuments(val directory: File) : Kind
+    data class AppSpecific(val directory: File) : Kind
   }
 
   val documentTree: DocumentTree get() = DocumentTree(context.contentResolver)

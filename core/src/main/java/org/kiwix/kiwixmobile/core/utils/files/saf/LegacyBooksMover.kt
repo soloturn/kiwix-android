@@ -69,7 +69,10 @@ class LegacyBooksMover @Inject constructor(
       book.zimReaderSource.file?.let { it.isFile && isInAppSpecificStorage(it) } == true
     }
     books.takeIf(List<BookOnDisk>::isNotEmpty)?.let {
-      Offer(it, it.sumOf { book -> parts(book.zimReaderSource.file!!).sumOf(File::length) }, destination)
+      val bytes = it.sumOf { book ->
+        book.zimReaderSource.file?.let { file -> parts(file).sumOf(File::length) } ?: 0L
+      }
+      Offer(it, bytes, destination)
     }
   }
 

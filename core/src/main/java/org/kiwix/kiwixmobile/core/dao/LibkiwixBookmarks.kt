@@ -531,9 +531,9 @@ class LibkiwixBookmarks @Inject constructor(
     // Save the imported bookmarks to the current library. Write to disk only on the
     // last one - avoids an O(n^2) rescan+rewrite per bookmark.
     val importedBookmarks = tempLibrary.getBookmarks(false)?.toList().orEmpty()
-    importedBookmarks.forEachIndexed { index, it ->
+    importedBookmarks.forEachIndexed { index, bookmark ->
       saveBookmark(
-        LibkiwixBookmarkItem(it, null, null),
+        LibkiwixBookmarkItem(bookmark, null, null),
         shouldWriteBookmarkToFile = index == importedBookmarks.size - 1
       )
     }

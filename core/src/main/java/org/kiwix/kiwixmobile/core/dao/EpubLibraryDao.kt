@@ -26,35 +26,35 @@ import kotlinx.coroutines.flow.Flow
 import org.kiwix.kiwixmobile.core.dao.entities.EpubBookRoomEntity
 
 @Dao
-abstract class EpubLibraryDao {
+interface EpubLibraryDao {
   /** Most recently opened or added first, then by title. */
   @Query(
     "SELECT * FROM EpubBookRoomEntity " +
       "ORDER BY MAX(lastOpenedAt, addedAt) DESC, title COLLATE NOCASE ASC"
   )
-  abstract fun epubs(): Flow<List<EpubBookRoomEntity>>
+  fun epubs(): Flow<List<EpubBookRoomEntity>>
 
   @Query("SELECT * FROM EpubBookRoomEntity WHERE id = :id")
-  abstract fun getById(id: String): EpubBookRoomEntity?
+  fun getById(id: String): EpubBookRoomEntity?
 
   @Query("SELECT * FROM EpubBookRoomEntity WHERE path = :path")
-  abstract fun getByPath(path: String): EpubBookRoomEntity?
+  fun getByPath(path: String): EpubBookRoomEntity?
 
   @Query("SELECT path FROM EpubBookRoomEntity")
-  abstract fun allPaths(): List<String>
+  fun allPaths(): List<String>
 
   @Insert(onConflict = OnConflictStrategy.REPLACE)
-  abstract fun upsert(entity: EpubBookRoomEntity)
+  fun upsert(entity: EpubBookRoomEntity)
 
   @Query("UPDATE EpubBookRoomEntity SET lastOpenedAt = :openedAt WHERE id = :id")
-  abstract fun markOpened(id: String, openedAt: Long)
+  fun markOpened(id: String, openedAt: Long)
 
   @Query("SELECT lastLocator FROM EpubBookRoomEntity WHERE id = :id")
-  abstract fun getLocator(id: String): String?
+  fun getLocator(id: String): String?
 
   @Query("UPDATE EpubBookRoomEntity SET lastLocator = :locatorJson WHERE id = :id")
-  abstract fun setLocator(id: String, locatorJson: String?)
+  fun setLocator(id: String, locatorJson: String?)
 
   @Query("DELETE FROM EpubBookRoomEntity WHERE id = :id")
-  abstract fun delete(id: String)
+  fun delete(id: String)
 }

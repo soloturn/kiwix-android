@@ -23,7 +23,6 @@ import android.os.StrictMode
 import android.os.StrictMode.VmPolicy
 import dagger.hilt.android.EarlyEntryPoints
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.kiwix.kiwixmobile.core.di.CoreAppEntryPoint
 import org.kiwix.kiwixmobile.core.utils.files.FileLogger
@@ -59,7 +58,7 @@ abstract class CoreApp : Application() {
     themeConfig.init()
     fileLogger.writeLogFile(this)
     configureStrictMode()
-    CoroutineScope(Dispatchers.IO).launch { deleteStaleEpubParts(this@CoreApp) }
+    CoroutineScope(entryPoint.ioDispatcher()).launch { deleteStaleEpubParts(this@CoreApp) }
   }
 
   private fun configureStrictMode() {

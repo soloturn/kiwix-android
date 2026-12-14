@@ -384,5 +384,4 @@ object Libs {
 
   const val READIUM_SHARED: String = "org.readium.kotlin-toolkit:readium-shared:${Versions.READIUM}"
   const val READIUM_STREAMER: String = "org.readium.kotlin-toolkit:readium-streamer:${Versions.READIUM}"
-  const val DESUGAR_JDK_LIBS: String = "com.android.tools:desugar_jdk_libs:${Versions.DESUGAR_JDK_LIBS}"
 }
